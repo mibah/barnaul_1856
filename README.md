@@ -1,20 +1,38 @@
 <div align="center">
 
-# Barnaul 1856
+# Barnaul, Borisowka, Laptew Log
 
-*Барнаулъ, горный городъ*
+*Барнаулъ · Борисовка · Лаптев Лог*
 
-**Ein Spaziergang durch die Stadt des sibirischen Silbers, im Juni 1856**
+**Spaziergänge durch Stadt und Land im sibirischen Altai**
 
 ### [▶ Im Browser loslaufen](https://mibah.github.io/barnaul_1856/)
 
-![Startbildschirm mit Blick auf den Demidow-Platz](docs/start.jpg)
+![Ortswahl am Start](docs/wahl.jpg)
 
 </div>
 
-Eine begehbare 3D-Rekonstruktion im Maßstab 1:1 nach dem Stadtplan von 1826: rund 1.600 Höfe, die Silberhütte, der Hüttenteich, Kirchen, Märkte und der Hafen an der Ob. Auf Deutsch und Russisch, ganz ohne Installation.
+Begehbare historische 3D-Welten, auf Deutsch und Russisch, ganz ohne Installation. Am Anfang wählst du den Ort:
 
-## Eindrücke
+| Ort | Was dich erwartet |
+|---|---|
+| [**Barnaul 1856**](https://mibah.github.io/barnaul_1856/#barnaul) | Die Stadt des sibirischen Silbers im Maßstab 1:1 nach dem Stadtplan von 1826: rund 1.600 Höfe, Silberhütte, Hüttenteich, Kirchen und der Hafen an der Ob |
+| [**Borisowka 1928**](https://mibah.github.io/barnaul_1856/#borisowka) | Ein Steppendorf am Kiefernwald: 33 Höfe, Weizen, Windmühle |
+| [**Laptew Log 1928**](https://mibah.github.io/barnaul_1856/#laptew) | Das große Nachbardorf am Markttag: 810 Höfe, Kirche, Schule, Mühlen |
+
+Die beiden Dörfer liegen in derselben Landschaft, im echten Abstand: rund neun Kilometer Landstraße, zu Fuß oder zu Pferd.
+
+## Auf dem Land
+
+| | |
+|:---:|:---:|
+| ![Borisowka](docs/borisowka.jpg)<br>Die Dorfstraße in Borisowka | ![Windmühle](docs/windmuehle.jpg)<br>Bockwindmühle |
+| ![Bauernstube](docs/bauernstube.jpg)<br>In der Bauernstube | ![Markt](docs/markt.jpg)<br>Markttag in Laptew Log |
+| ![Dorfkirche](docs/dorfkirche.jpg)<br>Die Dorfkirche | ![Dampfmühle](docs/dampfmuehle.jpg)<br>Die Dampfmühle |
+
+![Landkarte von Laptew Log](docs/karte-laptew.jpg)
+
+## In der Stadt
 
 | | |
 |:---:|:---:|
@@ -24,12 +42,12 @@ Eine begehbare 3D-Rekonstruktion im Maßstab 1:1 nach dem Stadtplan von 1826: ru
 
 ## Was es zu tun gibt
 
-- **Erkunden:** zu Fuß, rennend oder fliegend
-- **Leute ansprechen:** Hüttenarbeiter, Bauern, Offiziere, Kaufleute und andere erzählen aus ihrem Alltag
-- **Orte verstehen:** zwölf Stationen mit Erklärung und Angabe, was *belegt*, *teils belegt* oder *angenommen* ist
+- **Erkunden:** zu Fuß, rennend, fliegend oder auf den Dörfern zu Pferd
+- **Leute ansprechen:** Die Bewohner erzählen aus ihrem Alltag
+- **Orte verstehen:** Stationen mit Erklärung und Angabe, was *belegt*, *teils belegt* oder *angenommen* ist
 - **Tageszeit wechseln**, Glocken läuten, per Karte reisen
 
-![Stadtplan mit den zwölf Stationen](docs/karte.jpg)
+![Stadtplan von Barnaul](docs/karte.jpg)
 
 ## Steuerung
 
@@ -41,6 +59,7 @@ Eine begehbare 3D-Rekonstruktion im Maßstab 1:1 nach dem Stadtplan von 1826: ru
 | `Leertaste` | springen | `T` | Tageszeit |
 | `C` | ducken | `L` | Glocken läuten |
 | `F` | fliegen | `G` | Grafikstufe |
+| `Q` | von allein weiterlaufen | `X` | auf- und absteigen (Dörfer) |
 | `N` | Ton an/aus | `H` | Anzeige ausblenden |
 | `Esc` | Pause | | |
 
@@ -62,7 +81,9 @@ Dann <http://localhost:8000> öffnen. Benötigt werden WebGL 2 und eine Internet
 
 ```
 index.html   Oberfläche und Einstieg
-js/          Stadtplan, Gelände, Häuser, Bauten, Leute, Klang, Sprache
+js/          gemeinsamer Code und Barnaul
+js/gegend/   die Landschaft mit beiden Dörfern
+js/borisowka/, js/laptew/   die einzelnen Dörfer
 tex/         Texturen
 snd/         Tonaufnahmen
 docs/        Bilder für diese README
@@ -70,7 +91,12 @@ docs/        Bilder für diese README
 
 ## Wie echt ist das?
 
-**Belegt** sind Straßennetz, Plätze, Teich, Damm, Flusslauf und die Lage der Hauptbauten. **Geschätzt** sind Gebäude- und Geländehöhen, Farben und Innenräume. Personen und Gespräche sind erfunden. Kein Historiker hat die Szene geprüft; als wissenschaftliche Quelle taugt sie nicht. Die vollständigen Quellen stehen im Spiel unter *„Was ist belegt? Quellen und Dank“*.
+- **Barnaul:** Belegt sind Straßennetz, Plätze, Teich, Damm, Flusslauf und die Lage der Hauptbauten. Höhen, Farben und Innenräume sind geschätzt.
+- **Dörfer:** Belegt sind vor allem Hof- und Einwohnerzahlen. Straßen und Waldrand folgen der heutigen Karte. Häuser, Höfe und Plätze sind größtenteils geschätzt.
+
+Personen und Gespräche sind erfunden. Kein Historiker hat die Szenen geprüft; als wissenschaftliche Quelle taugen sie nicht. Die vollständigen Quellen stehen im Spiel unter *„Was ist belegt? Quellen und Dank“*.
+
+Grundriss der Dörfer: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Lizenz ODbL.
 
 ## Dank
 

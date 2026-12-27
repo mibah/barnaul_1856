@@ -1,10 +1,11 @@
 // Stadtgrundriss nach dem Plan von 1826 (Wikimedia Commons, Barnaulplan1826.jpg).
 // Abgegriffen in Bildpunkten der dreifachen Vergroesserung; Massstabsbalken: 150 Saschen = 320 m, also 1,6 m je Punkt.
 // Weltsystem: X laeuft im Plan nach rechts (Azimut 54 Grad), Z nach unten, Nullpunkt ist die Demidow-Saeule.
+import {zufall,abstandLinie,innen} from './rausch.js';
+export {zufall,abstandLinie,innen};
 export const M=1.6, OX=612, OY=195;
 export const A=(ax,ay)=>[(ax-OX)*M,(ay-OY)*M];
 const L=p=>p.map(q=>A(q[0],q[1]));
-export function zufall(s){ let a=(s*2654435761)>>>0||1; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 export const WELT={x0:-1120,x1:2080,z0:-960,z1:1440};      // begehbare Karte
 export const OB=0, TEICH=8.6;
 
@@ -57,8 +58,6 @@ export const plaetze=[   // x0,z0,x1,z1 in Punkten
 export const werk={x0:(576-OX)*M,z0:(248-OY)*M,x1:(860-OX)*M,z1:(664-OY)*M};
 
 // ---- Geometriehilfen
-export function abstandLinie(p,x,z){ let d=1e9,i0=0,t0=0; for(let i=0;i<p.length-1;i++){ const a=p[i],b=p[i+1],ux=b[0]-a[0],uz=b[1]-a[1]; let t=((x-a[0])*ux+(z-a[1])*uz)/(ux*ux+uz*uz); t=t<0?0:t>1?1:t; const dx=x-a[0]-ux*t,dz=z-a[1]-uz*t,q=dx*dx+dz*dz; if(q<d){ d=q;i0=i;t0=t; } } return [Math.sqrt(d),i0,t0]; }
-export function innen(p,x,z){ let c=false; for(let i=0,j=p.length-1;i<p.length;j=i++){ const a=p[i],b=p[j]; if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; }
 const zu=p=>[...p,p[0]]; const tZ=zu(teich),bZ=zu(berg);
 export const sTeich=(x,z)=>{ const d=abstandLinie(tZ,x,z)[0]; return innen(teich,x,z)?-d:d; };
 export const sBerg=(x,z)=>{ const d=abstandLinie(bZ,x,z)[0]; return innen(berg,x,z)?d:-d; };      // positiv im Berg

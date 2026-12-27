@@ -9,7 +9,7 @@ export class Bau{
   mitTeilen(){ this.teile=new Float32Array(this.cap); this.gelenk=new Float32Array(this.cap*3); this.t=0; this.g=[0,0,0]; return this; }
   pose(x,y,z,r=0,k=1){ this.ox=x;this.oy=y;this.oz=z;this.c=Math.cos(r);this.s=Math.sin(r);this.k=k; return this; }
   v(x,y,z,nx,ny,nz,u,v,l,c,a=1){ if(this.n>=this.cap) this._(this.cap*2); const n=this.n++,k=this.k; x*=k;y*=k;z*=k; let q=n*3; this.P[q]=this.ox+x*this.c+z*this.s; this.P[q+1]=this.oy+y; this.P[q+2]=this.oz-x*this.s+z*this.c;
-    if(this.teile){ this.teile[n]=this.t; this.gelenk[q]=this.g[0]; this.gelenk[q+1]=this.g[1]; this.gelenk[q+2]=this.g[2]; }
+    if(this.teile){ this.teile[n]=this.t; const gx=this.g[0]*k,gz=this.g[2]*k; this.gelenk[q]=this.ox+gx*this.c+gz*this.s; this.gelenk[q+1]=this.oy+this.g[1]*k; this.gelenk[q+2]=this.oz-gx*this.s+gz*this.c; }
     q=n*4; this.N[q]=(nx*this.c+nz*this.s)*127; this.N[q+1]=ny*127; this.N[q+2]=(-nx*this.s+nz*this.c)*127; this.C[q]=Math.min(255,c[0]*a*255); this.C[q+1]=Math.min(255,c[1]*a*255); this.C[q+2]=Math.min(255,c[2]*a*255); this.C[q+3]=255; this.U[n*2]=u; this.U[n*2+1]=v; this.L[n]=l; return n; }
   tri(a,b,c){ if(this.i+3>this.I.length){ const I=new Uint32Array(this.I.length*2); I.set(this.I); this.I=I; } this.I[this.i++]=a;this.I[this.i++]=b;this.I[this.i++]=c; }
   // a unten links, b unten rechts, c oben rechts, d oben links (von aussen gesehen)
@@ -23,12 +23,12 @@ export class Bau{
   wand(s,w,d){ return s===0?(u,y,o)=>[u,y,d/2+o]:s===1?(u,y,o)=>[w/2+o,y,-u]:s===2?(u,y,o)=>[-u,y,-d/2-o]:(u,y,o)=>[-w/2-o,y,u]; }
   leiste(f,u0,y0,o0,u1,y1,o1,l,col=W,o={ohne:'h'}){ this.hex([f(u0,y0,o0),f(u1,y0,o0),f(u1,y1,o0),f(u0,y1,o0),f(u0,y0,o1),f(u1,y0,o1),f(u1,y1,o1),f(u0,y1,o1)],l,col,o); }
   flaeche(f,u0,y0,u1,y1,a,l,col=W,o){ this.quad(f(u0,y0,a),f(u1,y0,a),f(u1,y1,a),f(u0,y1,a),l,col,o); }
-  giebel(w,d,y,h,ue,l,col,{achse='x',wandL=null,wandC=W,dicke=.12,m,ueG=ue}={}){ // First laengs achse
+  giebel(w,d,y,h,ue,l,col,{achse='x',wandL=null,wandC=W,dicke=.12,m,ueG=ue,rand=dicke>.2?l:T.FARBE}={}){ // First laengs achse
     const z=achse==='z',a=(z?d:w)/2+ueG,b=(z?w:d)/2,k=h/b,e=b+ue,ye=y-ue*k,yt=y+h,P=(u,yy,v)=>z?[v,yy,-u]:[u,yy,v], c={dreh:false,m};
     this.quad(P(-a,ye,e),P(a,ye,e),P(a,yt,0),P(-a,yt,0),l,col,c); this.quad(P(a,ye,-e),P(-a,ye,-e),P(-a,yt,0),P(a,yt,0),l,col,c);
     const t=dicke,uc=[col[0]*.6,col[1]*.6,col[2]*.6]; this.quad(P(a,ye-t,e),P(-a,ye-t,e),P(-a,yt-t,0),P(a,yt-t,0),l,uc); this.quad(P(-a,ye-t,-e),P(a,ye-t,-e),P(a,yt-t,0),P(-a,yt-t,0),l,uc);
-    this.quad(P(-a,ye-t,e),P(a,ye-t,e),P(a,ye,e),P(-a,ye,e),T.FARBE,uc); this.quad(P(a,ye-t,-e),P(-a,ye-t,-e),P(-a,ye,-e),P(a,ye,-e),T.FARBE,uc);
-    for(const s of [1,-1]){ const g=(yy,v)=>P(s*a,yy,v*s); this.quad(g(ye-t,e),g(yt-t,0),g(yt,0),g(ye,e),T.FARBE,uc); this.quad(g(yt-t,0),g(ye-t,-e),g(ye,-e),g(yt,0),T.FARBE,uc);
+    this.quad(P(-a,ye-t,e),P(a,ye-t,e),P(a,ye,e),P(-a,ye,e),rand,uc); this.quad(P(a,ye-t,-e),P(-a,ye-t,-e),P(-a,ye,-e),P(a,ye,-e),rand,uc);
+    for(const s of [1,-1]){ const g=(yy,v)=>P(s*a,yy,v*s); this.quad(g(ye-t,e),g(yt-t,0),g(yt,0),g(ye,e),rand,uc); this.quad(g(yt-t,0),g(ye-t,-e),g(ye,-e),g(yt,0),rand,uc);
       if(wandL!==null){ const q=(z?d:w)/2; this.dreieck(P(s*q,y,b*s),P(s*q,y,-b*s),P(s*q,yt,0),wandL,wandC); } } }
   walm(w,d,y,h,ue,l,col,{dicke=.12,first=null,m,offen}={}){ const a=w/2+ue,b=d/2+ue,kurz=Math.min(a,b),f=first??Math.max(0,1),rx=Math.max(0,a-kurz*f),rz=Math.max(0,b-kurz*f),y0=y-ue*h/(kurz-ue),t=dicke,uc=[col[0]*.6,col[1]*.6,col[2]*.6],R=[[-rx,y+h,rz],[rx,y+h,rz],[rx,y+h,-rz],[-rx,y+h,-rz]],E=[[-a,y0,b],[a,y0,b],[a,y0,-b],[-a,y0,-b]];
     for(let i=0;i<4;i++){ const j=(i+1)%4; this.quad(E[i],E[j],R[j],R[i],l,col,{m}); const e=E[i],g=E[j]; this.quad([e[0],e[1]-t,e[2]],[g[0],g[1]-t,g[2]],g,e,T.FARBE,uc); } if(!offen) this.quad([-a,y0-t,-b],[a,y0-t,-b],[a,y0-t,b],[-a,y0-t,b],T.FARBE,uc); if(rx>0&&rz>0&&!offen) this.quad(R[0],R[1],R[2],R[3],l,col); }

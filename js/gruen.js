@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import {Bau,T} from './bau.js';
 import {uni,laubMaterial} from './material.js';
-import {WELT,zufall,A,sBerg,sTeich,hohlweg,abstandLinie,innen,friedhof,damm,ob,obOst} from './plan.js';
-import {hoehe,roh,bodenBei,rausch} from './gelaende.js';
+import {zufall} from './plan.js';
+import {pflanzen,ferne,sektor,HALME,saat} from './pflanzen.js';
+import {hoehe} from './gelaende.js';
 import {hoefe,frei,baeume} from './haeuser.js';
 class Karten{ constructor(){ this.P=[];this.N=[];this.U=[];this.C=[];this.I=[]; }
   karte(c,mi,g,zelle,q,farbe,wind,neig=0){ const a=q()*6.283,cy=Math.cos(a),sy=Math.sin(a),b=(q()-.5)*1.5+neig,r=[cy,0,sy],u=[-sy*Math.sin(b),Math.cos(b),cy*Math.sin(b)],[i,j]=zelle,x0=i/4+.004,x1=(i+1)/4-.004,y1=1-j/4-.004,y0=1-(j+1)/4+.004,m=this.P.length/3; for(const [s,t,uu,vv] of [[-.5,-.5,x0,y0],[.5,-.5,x1,y0],[.5,.5,x1,y1],[-.5,.5,x0,y1]]){ const px=c[0]+(r[0]*s+u[0]*t)*g,py=c[1]+(r[1]*s+u[1]*t)*g,pz=c[2]+(r[2]*s+u[2]*t)*g; let nx=px-mi[0],ny=(py-mi[1])*.7+1.1,nz=pz-mi[2]; const nl=Math.hypot(nx,ny,nz)||1; this.P.push(px,py,pz); this.N.push(nx/nl,ny/nl,nz/nl); this.U.push(uu,vv); this.C.push(...farbe,wind); } this.I.push(m,m+1,m+2,m,m+2,m+3); }
@@ -20,21 +21,14 @@ function vorlage(t){ const A=ART[t],q=zufall(t*31+7),mk=(n,g0,g1,grob)=>{ const 
 const zellen=[]; let gras=[];
 export function gruenBauen(S,welt){ const q=zufall(4242), alle=[...baeume.map(b=>({...b,y:hoehe(b.x,b.z)}))];
   const passt=(x,z)=>{ for(const f of frei) if(Math.abs(x-f.x)<f.w/2+3&&Math.abs(z-f.z)<f.d/2+3) return false; return true; }, hofNah=new Map(); for(const h of hoefe){ const k=Math.round(h.x/30)+','+Math.round(h.z/30); if(!hofNah.has(k)) hofNah.set(k,[]); hofNah.get(k).push(h); } const imHof=(x,z)=>{ for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++){ const l=hofNah.get((Math.round(x/30)+a)+','+(Math.round(z/30)+b)); if(l) for(const h of l){ const dx=x-h.x,dz=z-h.z,u=dx*h.c-dz*h.s,v=dx*h.s+dz*h.c; if(Math.abs(u)<h.b/2+2&&v<9&&v>-h.t-2) return true; } } return false; };
-  // Allee auf dem Damm und Spitalgarten (Lithografie um 1850)
-  for(let i=0;i<46;i++){ const z=100+i*14.2; for(const s of [-1,1]){ if(q()<.18||Math.abs(z-411)<9||Math.abs(z-112)<8) continue; const x=-33+s*8.5+(q()-.5)*2; if(sTeich(x,z)>1.5) alle.push({x,z,y:hoehe(x,z),s:.72+q()*.45,t:q()<.55?1:0}); } }
-  for(let i=0;i<60;i++){ const x=-205+q()*100,z=-55+q()*150; if(passt(x,z)||x<-96) alle.push({x,z,y:hoehe(x,z),s:.7+q()*.5,t:q()<.5?1:q()<.5?0:3}); }
-  for(let i=0;i<15;i++) alle.push({x:40+i*4.1,z:-88+(i%2)*.4,y:hoehe(40+i*4.1,-88),s:.42,t:1});
-  // Wald auf dem Berg
-  for(let i=0;i<9000&&alle.length<6900;i++){ const x=WELT.x0+q()*2300,z=560+q()*880; const b=sBerg(x,z); if(b<16) continue; const n=rausch(x*.008,z*.008); if(q()>(n-.28)*2.2) continue; if(innen(friedhof,x,z)||abstandLinie(hohlweg,x,z)[0]<9||imHof(x,z)||!passt(x,z)) continue; if(x>250&&x<560&&z>960&&n<.6) continue; const y=hoehe(x,z); if(Math.abs(hoehe(x+3,z)-y)>2.0||Math.abs(hoehe(x,z+3)-y)>2.0) continue; alle.push({x,z,y,s:.75+q()*.5,t:q()<.72?2:0}); }
-  for(let i=0;i<500;i++){ const t=q(),k=q()*4|0,a=A(...[[1290,690],[1205,812],[1142,962],[1094,1150],[1050,1600]][k]),b=A(...[[1290,690],[1205,812],[1142,962],[1094,1150],[1050,1600]][k+1]),x=a[0]+(b[0]-a[0])*t-8-q()*30,z=a[1]+(b[1]-a[1])*t+(q()-.5)*20; const y=hoehe(x,z); if(y>1.2&&z<WELT.z1&&!imHof(x,z)) alle.push({x,z,y,s:.4+q()*.4,t:3}); }
-  for(let i=0;i<520;i++){ const x=1500+q()*580,z=-900+q()*2300,y=hoehe(x,z); if(y>1.5&&x>1450) alle.push({x,z,y,s:.5+q()*.6,t:q()<.7?1:0}); }
+  pflanzen({q,alle,passt,imHof});
   const V=[0,1,2,3].map(vorlage),laub=laubMaterial(),Z=160,m4=new THREE.Matrix4(),Qn=new THREE.Quaternion(),ax=new THREE.Vector3(0,1,0),grup=new Map(); for(const b of alle){ const k=Math.floor(b.x/Z)+','+Math.floor(b.z/Z); if(!grup.has(k)) grup.set(k,[[],[],[],[]]); grup.get(k)[b.t].push(b); }
   const inst=(g,mat,l,schatten)=>{ const m=new THREE.InstancedMesh(g,mat,l.length); l.forEach((b,i)=>{ m4.compose(new THREE.Vector3(b.x,b.y-.1,b.z),Qn.setFromAxisAngle(ax,(b.x*7.3+b.z*3.1)%6.283),new THREE.Vector3(b.s,b.s*(.9+((b.x*13.7)%1+1)%1*.25),b.s)); m.setMatrixAt(i,m4); }); m.castShadow=schatten; m.receiveShadow=true; m.computeBoundingSphere(); m.matrixAutoUpdate=false; S.add(m); return m; };
-  for(const [k,l] of grup){ const [a,b]=k.split(',').map(Number); const z={x:(a+.5)*Z,z:(b+.5)*Z,nah:[],fern:[]}; l.forEach((x,t)=>{ if(!x.length) return; z.nah.push(inst(V[t].nah,laub,x,true)); z.fern.push(inst(V[t].fern,laub,x,true)); const s=inst(V[t].stamm,welt,x,true); z.nah.push(s); }); zellen.push(z); }
+  for(const [k,l] of grup){ const [a,b]=k.split(',').map(Number); const z={x:(a+.5)*Z,z:(b+.5)*Z,nah:[],fern:[]}; l.forEach((x,t)=>{ if(!x.length) return; z.nah.push(inst(V[t].nah,laub,x,true)); z.fern.push(inst(V[t].fern,laub,x,true)); const s=inst(V[t].stamm,welt,x,true); z.nah.push(s); }); z.n=z.fern.map(m=>m.count); zellen.push(z); }
   // Bandwald und jenseitige Auen bis zum Horizont
-  const F=[[],[],[],[]]; for(let i=0;i<26000&&F[2].length+F[0].length<9500;i++){ const a=q()*6.283,r=900+Math.pow(q(),.8)*3700,x=480+Math.cos(a)*r,z=240+Math.sin(a)*r; if(x>WELT.x0&&x<WELT.x1&&z>WELT.z0&&z<WELT.z1) continue; const ost=x>1500; const d=rausch(x*.0021,z*.0021); if(q()>(ost?(d-.42)*3:(z>300||x<-900?(d-.18)*2.4:(d-.5)*2.4))) continue; const y=roh(x,z)-1; if(y<.6) continue; F[ost?1:q()<.8?2:0].push({x,z,y,s:.9+q()*.5,t:0}); }
-  for(let t=0;t<3;t++){ const l=F[t]; for(let s=0;s<8;s++){ const x=l.filter(b=>((Math.atan2(b.z-240,b.x-480)/6.2832+1)*8|0)%8===s); if(x.length){ const m=inst(V[t].fern,laub,x,false); m.receiveShadow=false; } } }
+  const F=[[],[],[],[]]; ferne({q,F});
+  for(let t=0;t<3;t++){ const l=F[t],grup=new Map(); for(const b of l){ const s=sektor(b.x,b.z); if(!grup.has(s)) grup.set(s,[]); grup.get(s).push(b); } for(const x of grup.values()){ if(x.length){ const m=inst(V[t].fern,laub,x,false); m.receiveShadow=false; } } }
   // Gras rund um den Betrachter
   const gm=laubMaterial(true),bau=(n,cs,h,b,saat)=>{ const P=[],U=[],I=[],q=zufall(saat); for(let k=0;k<3;k++){ const a=k*1.047,[i,j]=cs[k%cs.length],c=Math.cos(a)*b,s=Math.sin(a)*b,m=P.length/3; P.push(-c,0,-s,c,0,s,c,h,s,-c,h,-s); const x0=i/4+.006,x1=(i+1)/4-.006,y0=1-(j+1)/4+.006,y1=1-j/4-.006; U.push(x0,y0,x1,y0,x1,y1,x0,y1); I.push(m,m+1,m+2,m,m+2,m+3); } const g=new THREE.InstancedBufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); const H=new Float32Array(n*4); for(let i=0;i<n*4;i++) H[i]=q(); g.setAttribute('halm',new THREE.InstancedBufferAttribute(H,4)); g.instanceCount=n; const m=new THREE.Mesh(g,gm); m.frustumCulled=false; m.receiveShadow=true; m.castShadow=false; S.add(m); m.userData.n=n; gras.push(m); };
-  bau(19000,[[0,2]],.34,.25,1); bau(1500,[[1,2],[0,2]],.55,.22,2); bau(1700,[[3,2],[2,2]],.30,.24,3); bau(700,[[2,1],[1,3]],.5,.25,4); return alle.length+F.reduce((a,b)=>a+b.length,0); }
-export function gruenStufe(p,weit=130,dichte=1){ for(const z of zellen){ const d=Math.max(Math.abs(z.x-p.x),Math.abs(z.z-p.z))-80,n=d<weit; for(const m of z.nah) m.visible=n; for(const m of z.fern) m.visible=!n; } for(const g of gras){ g.visible=dichte>0; g.geometry.instanceCount=g.userData.n*dichte|0; } }
+  for(const h of HALME) bau(...h); saat?.(S,gras); return alle.length+F.reduce((a,b)=>a+b.length,0); }
+export function gruenStufe(p,weit=130,dichte=1){ for(const z of zellen){ const d=Math.max(Math.abs(z.x-p.x),Math.abs(z.z-p.z))-80,n=d<weit; for(const m of z.nah) m.visible=n; const a=d<1300?1:d<2800?.55:d<6500?.28:0; z.fern.forEach((m,i)=>{ m.visible=!n&&a>0; m.count=Math.ceil(z.n[i]*a); }); } for(const g of gras){ g.visible=dichte>0; g.geometry.instanceCount=g.userData.n*dichte|0; } }

@@ -1,8 +1,8 @@
 // Grundstuecke und Holzhaeuser: 24 m breite Hoefe mit Haus an der Strasse, Tor, Zaun, Schuppen, Gemuesegarten
-import * as THREE from 'three';
 import {Bau,T,sperre} from './bau.js';
 import {bloecke,schraeg,M,OX,OY,zufall,sTeich,sOb,flussAn,barnaulka,werk,plaetze} from './plan.js';
 import {hoehe} from './gelaende.js';
+import {fenster,schlot,fass,tuer} from './teile.js';
 export const hoefe=[], gaerten=[], baeume=[], rauchfaenge=[]; export const frei=[];      // frei: Flaechen fuer Denkmaeler {x,z,w,d}
 const besetzt=(x,z,r)=>{ for(const f of frei) if(Math.abs(x-f.x)<f.w/2+r&&Math.abs(z-f.z)<f.d/2+r) return true; return false; };
 export function parzellen(){ let nr=0;
@@ -32,12 +32,6 @@ function entwerfen(h){ const q=zufall(h.seed*131+17), m=h.mitte; h.art=q()<(m?.1
   if(q()<.16) rauchfaenge.push([...X(h.hx+h.w*.12,h.hz),0,h]); }
 
 // ---- Bauteile
-export function fenster(G,f,u,y,w,h,o){ const {rahmen,laden,nah,glas=[1,1,1]}=o; if(!nah){ G.flaeche(f,u-w/2-.13,y-.13,u+w/2+.13,y+h+.2,.06,T.FARBE,rahmen); G.flaeche(f,u-w/2,y,u+w/2,y+h,.12,T.GLAS,glas); if(laden){ G.flaeche(f,u-w-.1,y,u-w/2-.13,y+h,.07,T.FARBE,laden); G.flaeche(f,u+w/2+.13,y,u+w+.1,y+h,.07,T.FARBE,laden); } return; }
-  const R=(a,b,c,d,o0,o1,col=rahmen)=>G.leiste(f,a,b,o0,c,d,o1,T.FARBE,col); const b=.13; G.flaeche(f,u-w/2,y,u+w/2,y+h,.015,T.GLAS,glas); R(u-w/2-b,y-.02,u-w/2,y+h,0,.075); R(u+w/2,y-.02,u+w/2+b,y+h,0,.075); R(u-w/2-b-.05,y-.15,u+w/2+b+.05,y-.02,0,.12); R(u-w/2-b,y+h,u+w/2+b,y+h+.17,0,.08); R(u-w/2-b-.09,y+h+.17,u+w/2+b+.09,y+h+.25,0,.17);
-  if(o.giebelchen){ const t=y+h+.25,e=w/2+b+.05; G.dreieck(f(u-e,t,.09),f(u+e,t,.09),f(u,t+.24,.09),T.FARBE,rahmen); G.quad(f(u-e-.03,t,0),f(u-e-.03,t,.13),f(u,t+.28,.13),f(u,t+.28,0),T.FARBE,rahmen); G.quad(f(u+e+.03,t,.13),f(u+e+.03,t,0),f(u,t+.28,0),f(u,t+.28,.13),T.FARBE,rahmen); }
-  R(u-.022,y,u+.022,y+h,.01,.045); R(u-w/2,y+h*.66,u+w/2,y+h*.66+.04,.01,.045); R(u-w/2,y+h*.33,u+w/2,y+h*.33+.03,.01,.04);
-  if(laden) for(const s of [-1,1]){ const a=u+s*(w/2+b+.02),c=a+s*w*.5,l=Math.min(a,c),r=Math.max(a,c); R(l,y-.02,r,y+h+.02,.02,.06,laden); const L=laden.map(v=>v*.72); G.flaeche(f,l+.06,y+.08,r-.06,y+h*.47,.063,T.FARBE,L); G.flaeche(f,l+.06,y+h*.53,r-.06,y+h-.06,.063,T.FARBE,L); } }
-function schlot(G,x,z,y0,y1,nah){ const c=[.92,.90,.86]; G.kasten(x-.32,y0,z-.32,x+.32,y1,z+.32,T.PUTZ,c); if(nah){ G.kasten(x-.40,y1-.28,z-.40,x+.40,y1-.14,z+.40,T.PUTZ,c,{}); G.kasten(x-.24,y1,z-.24,x+.24,y1+.03,z+.24,T.KOHLE); } }
 export function hausBauen(G,h,nah){ const q=zufall(h.seed*977+5),{w,d}=h,y0=h.sockel,y1=y0+h.hoch,stein=h.art==='stein'||(h.art==='zwei'&&h.seed%3===0); G.pose(h.cx,h.y,h.cz,h.r);
   const tief=h.lo-h.y-.9, WL=h.art==='stein'?T.PUTZ:h.art==='schalung'?T.FARBE:T.LOG, wf=h.art==='stein'||h.art==='schalung'?h.farbe:h.holz;
   G.kasten(-w/2-.05,tief,-d/2-.05,w/2+.05,y0,d/2+.05,h.art==='stein'||h.mitte?T.KALK:T.LOG,h.mitte?[.9,.88,.84]:h.holz.map(v=>v*.72),{ohne:'u',schatten:.6});
@@ -66,13 +60,3 @@ export function hausBauen(G,h,nah){ const q=zufall(h.seed*977+5),{w,d}=h,y0=h.so
     if(q()<.7){ const v=-h.d-2.2-q()*2,u=-h.seite*(h.b/2-5.5-q()*2),[x,z]=h.X(u,v); G.pose(x,hoehe(x,z),z,h.r+(q()<.5?0:1.57)); const L=1.6+q()*1.6; for(let j=0;j<5;j++) for(let i=0;i<L/.17;i++) G.stab([i*.17-L/2+(j%2)*.08,.09+j*.155,-.24],[i*.17-L/2+(j%2)*.08,.09+j*.155,.24+q()*.05],.078,T.DIELE,[1.7+q()*.7,1.5+q()*.5,1.2+q()*.4],5); }
     if(q()<.45){ const [x,z]=h.X(h.hx+h.seite*-1*(h.w/2+.55),-h.d-.6); G.pose(x,hoehe(x,z),z); fass(G,0,0); }
     if(q()<.2){ const [x,z]=h.X(-h.seite*h.b*.12,-h.d-7); G.pose(x,hoehe(x,z),z,q()*3); G.kasten(-.6,-.2,-.6,.6,.85,.6,T.LOG,h.holz,{ohne:'uo'}); G.kasten(-.5,.5,-.5,.5,.55,.5,T.KOHLE); G.stab([0,0,-1.3],[0,3.4,-1.3],.09,T.DIELE); G.stab([0,2.5,-3.4],[0,4.6,1.0],.05,T.DIELE); G.stab([0,4.5,.8],[0,1.2,.1],.012,T.STOFF,[.4,.36,.3],4); } } }
-export function fass(G,x,z,y=0,k=1){ G.dreh([[.27*k,y],[.33*k,y+.2*k],[.35*k,y+.42*k],[.33*k,y+.64*k],[.27*k,y+.84*k]],12,x,z,T.DIELE,[1.5,1.35,1.15],{glatt:true}); for(const b of [.12,.28,.56,.72]) G.dreh([[.345*k-.05*Math.abs(b-.42)*k,y+b*k-.02],[.36*k-.05*Math.abs(b-.42)*k,y+b*k-.02],[.36*k-.05*Math.abs(b-.42)*k,y+b*k+.02]],12,x,z,T.METALL,[.22,.21,.2]); G.dreh([[.27*k,y+.8*k],[.001,y+.8*k]],12,x,z,T.DIELE,[1.2,1.1,1]); }
-export function tuer(G,f,u,y,w,h,col,nah,stufen=0){ if(!nah){ G.flaeche(f,u-w/2,y,u+w/2,y+h,.05,T.FARBE,col); return; } const r=[.8,.78,.7]; G.flaeche(f,u-w/2,y,u+w/2,y+h,.03,T.BRETT,col.map(v=>v*1.3)); G.leiste(f,u-w/2-.12,y,0,u-w/2,y+h+.12,.08,T.FARBE,r); G.leiste(f,u+w/2,y,0,u+w/2+.12,y+h+.12,.08,T.FARBE,r); G.leiste(f,u-w/2,y+h,0,u+w/2,y+h+.12,.08,T.FARBE,r); G.leiste(f,u+w/2-.16,y+h*.45,.03,u+w/2-.10,y+h*.45+.14,.09,T.METALL,[.25,.24,.22]); }
-
-// ---- Zellen: grob immer da, fein nur in der Naehe
-const ZE=112,zellen=new Map(); let S,mat; const schlange=[];
-export function haeuserBauen(szene,material){ S=szene;mat=material; for(const h of hoefe){ const k=Math.floor(h.x/ZE)+','+Math.floor(h.z/ZE); let z=zellen.get(k); if(!z) zellen.set(k,z={x:(Math.floor(h.x/ZE)+.5)*ZE,z:(Math.floor(h.z/ZE)+.5)*ZE,h:[],grob:null,fein:null,bau:null,i:0}); z.h.push(h); } }
-export async function grobBauen(pause){ let n=0; for(const z of zellen.values()){ const G=new Bau(6000); for(const h of z.h) hausBauen(G,h,false); z.grob=netz(G,true); if(++n%12===0) await pause(n/zellen.size); } }
-function netz(G,s){ const m=new THREE.Mesh(G.geo(),mat); m.castShadow=m.receiveShadow=s; m.matrixAutoUpdate=false; S.add(m); return m; }
-export function haeuserStufe(p,budget=5,weit=190){ const t0=performance.now(); let ziel=null,bd=1e9,offen=0; for(const z of zellen.values()){ const d=Math.hypot(z.x-p.x,z.z-p.z); if(d<weit){ if(!z.fein){ offen++; if(d<bd){ bd=d; ziel=z; } } else { z.fein.visible=true; z.grob.visible=false; } } else if(z.fein){ z.grob.visible=true; z.fein.visible=false; if(d>weit+140){ z.fein.geometry.dispose(); S.remove(z.fein); z.fein=null; } } }
-  while(ziel&&performance.now()-t0<budget){ if(!ziel.bau){ ziel.bau=new Bau(60000); ziel.i=0; } hausBauen(ziel.bau,ziel.h[ziel.i++],true); if(ziel.i>=ziel.h.length){ ziel.fein=netz(ziel.bau,true); ziel.bau=null; ziel.grob.visible=false; return offen-1; } } return offen; }
