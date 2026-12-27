@@ -44,7 +44,7 @@ Eine begehbare 3D-Rekonstruktion im Maßstab 1:1 nach dem Stadtplan von 1826: ru
 | `N` | Ton an/aus | `H` | Anzeige ausblenden |
 | `Esc` | Pause | | |
 
-Auf Touch-Geräten: links ziehen zum Laufen, rechts zum Umschauen. Am schönsten ist es am Rechner.
+Am Handy: links ziehen zum Laufen (weit nach vorn: rennen), rechts wischen zum Umschauen. Knöpfe für Springen, Rennen und Fliegen, dazu Plan und Tageszeit. Leute und Orte durch Antippen. Quer halten zeigt mehr von der Stadt.
 
 ## Lokal starten
 

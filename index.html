@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Barnaul 1856</title>
-<meta name="claude:search" content="Begehbare 3D-Rekonstruktion der sibirischen Bergstadt Barnaul im Sommer 1856, gesteuert wie ein Ego-Shooter: Tastatur läuft, Maus schaut. Auf Deutsch und Russisch (на русском языке). Mit Silberhütte, Teich, Kathedrale, Demidow-Platz, Holzhäusern, Bewohnern zum Ansprechen, Tageszeiten, Karte und Quellenangaben. Historical first-person walk, three.js city.">
+<meta name="claude:search" content="Begehbare 3D-Rekonstruktion der sibirischen Bergstadt Barnaul im Sommer 1856, gesteuert wie ein Ego-Shooter: Tastatur läuft, Maus schaut. Auf Deutsch und Russisch (на русском языке). Mit Silberhütte, Teich, Kathedrale, Demidow-Platz, Holzhäusern, Bewohnern zum Ansprechen, Tageszeiten, Karte und Quellenangaben, am Handy mit Daumenstick und Knöpfen. Historical first-person walk, three.js city.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -46,7 +46,8 @@ kbd{font:700 15px/1 "PT Sans",sans-serif;background:var(--weiss);color:var(--tie
  <button id="weiter" type="button" disabled>Die Stadt wird gebaut</button>
  <div id="laden" role="status"><div class="b"><div id="balken"></div></div><span id="ladet">Es geht los</span></div>
  <div class="steuer nurtast"><div class="wasd" aria-hidden="true"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><div><b>Tastatur läuft</b><span>W A S D oder Pfeiltasten</span></div><div class="maus" aria-hidden="true"></div><div><b>Maus schaut</b><span>nur für die Blickrichtung</span></div></div>
- <p class="nurtouch">Linke Bildhälfte ziehen: laufen. Rechte Bildhälfte ziehen: umschauen. Am besten wirkt die Stadt am Rechner mit Tastatur und Maus.</p>
+ <dl class="tl nurtouch"><div><dt>Links ziehen</dt><dd>laufen, weit nach vorn ziehen: rennen</dd></div><div><dt>Rechts wischen</dt><dd>umschauen</dd></div><div><dt>Knöpfe</dt><dd>springen, rennen, fliegen, dazu Plan und Tageszeit</dd></div><div><dt>Antippen</dt><dd>Leute ansprechen und Orte erklären lassen</dd></div></dl>
+ <p class="nurtouch hoch">Quer halten zeigt mehr von der Stadt.</p>
  <div class="kt nurtast"><div><kbd>Shift</kbd>rennen</div><div><kbd>Leer</kbd>springen</div><div><kbd>C</kbd>ducken</div><div><kbd>R</kbd>Leute ansprechen</div><div><kbd>E</kbd>Ort erklären</div><div><kbd>M</kbd>Karte und Reisen</div><div><kbd>T</kbd>Tageszeit</div><div><kbd>F</kbd>fliegen</div><div><kbd>L</kbd>Glocken läuten</div><div><kbd>G</kbd>Grafikstufe</div><div><kbd>N</kbd>Ton an, aus</div><div><kbd>H</kbd>Anzeige weg</div><div><kbd>Esc</kbd>Pause</div></div>
  <button id="mehr" type="button" aria-expanded="false" aria-controls="quellen">Was ist belegt? Quellen und Dank</button>
  <section id="quellen" hidden></section>
@@ -62,19 +63,39 @@ body:not(.spiel) .hud,.leer .hud{opacity:0!important}
 #anrede{left:0;right:0;bottom:17.5vh;text-align:center;font-size:18px;background:none;border:0;padding:0}#anrede kbd{margin-right:10px;text-shadow:none}
 #rede{position:fixed;z-index:6;left:50%;bottom:clamp(20px,7vh,70px);width:min(640px,calc(100vw - 32px));transform:translate(-50%,14px);background:var(--gruen);padding:16px 22px 15px;border-radius:3px;opacity:0;transition:.3s;pointer-events:none}#rede.da{opacity:1;transform:translate(-50%,0)}.leer #rede,body:not(.spiel) #rede{display:none}
 #rkopf{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}#rname{font-size:23px}#rrolle{color:var(--silber)}#rgruss{margin:9px 0 0}#rru{font:italic 19px "Old Standard TT",serif;margin-right:9px}#rde{color:var(--silber)}#rtext{margin:8px 0 10px;font-size:19px;line-height:1.4}#rfuss{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-top:8px}#rher{margin:0;font-size:13.5px;line-height:1.4;color:var(--leise)}#rtaste{flex:none;font-size:14px}#rtaste kbd{min-height:25px;min-width:26px;font-size:13px;margin-right:7px;box-shadow:none}
-@media(pointer:coarse){.spiel #anrede.da,#rede.da{pointer-events:auto}#anrede{min-height:44px}}
 #hinweis{left:0;right:0;bottom:21vh;text-align:center;font-size:19px;font-weight:700}
 #tasten{left:22px;bottom:18px;font-size:14px;display:flex;gap:6px 16px;flex-wrap:wrap}#tasten kbd{min-height:24px;min-width:25px;font-size:13px;padding:0 6px;margin-right:6px;box-shadow:none;text-shadow:none}.spiel #tasten.weg{opacity:0}
 #ort{position:fixed;z-index:6;right:22px;bottom:22px;width:min(400px,calc(100vw - 32px));background:var(--gruen);padding:20px 22px 18px;border-radius:3px;opacity:0;transform:translateY(14px);transition:.45s;pointer-events:none}#ort.da{opacity:1;transform:none}.leer #ort,body:not(.spiel) #ort{display:none}
 #ort h2{font-size:29px}#or{font:italic 17px "Old Standard TT",serif;color:var(--silber);margin:3px 0 10px}#ox{margin:0 0 11px;font-size:15.5px}#oq{margin:0;font-size:13.5px;color:var(--leise)}
 #os{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:2px;margin-bottom:7px}#os.b{background:var(--silber);color:var(--tief)}#os.t{background:#e0b45c;color:#261a02}#os.a{background:var(--rot);color:#fff}
-#kbtn{position:fixed;z-index:7;left:16px;top:16px;min-width:64px;min-height:44px;background:var(--gruen);border:0;border-radius:3px}
 #karte{position:fixed;inset:0;z-index:15;background:var(--tief);display:grid;grid-template-columns:minmax(0,1fr) 300px;cursor:default}
 #kbild{width:100%;height:100%;display:block;min-height:0}#kr{background:var(--gruen);padding:22px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}#kr h2{font-size:32px}#kr p{margin:0;font-size:14px;color:var(--leise)}
 #liste{display:grid;gap:2px}#liste button{display:flex;gap:12px;align-items:center;text-align:left;background:none;border:0;padding:8px 10px;min-height:42px;border-radius:3px}#liste i{font:700 14px "PT Sans",sans-serif;width:25px;height:25px;border-radius:50%;background:#ffffff24;display:grid;place-items:center;flex:none}#liste .an{background:var(--weiss);color:var(--tief)}#liste .an i{background:var(--rot);color:#fff}
 #kzu{background:none;border:1px solid #ffffff55;border-radius:3px;min-height:44px}
 #blende{position:fixed;inset:0;background:#07120f;z-index:12;opacity:0;pointer-events:none;transition:opacity .25s}#blende.zu{opacity:1}
-@media(max-width:720px){#karte{grid-template-columns:1fr;grid-template-rows:46vh 1fr}#strd{font-size:25px}}
+@media(max-width:720px) and (orientation:portrait){#karte{grid-template-columns:1fr;grid-template-rows:44vh minmax(0,1fr)}#strd{font-size:25px}}
+</style>
+<style>
+.tl{margin:0;display:grid;gap:12px;border-top:1px solid #ffffff2e;padding-top:16px}.tl div{display:grid;grid-template-columns:minmax(0,9.5em) 1fr;gap:12px}.tl dt{font-weight:700}.tl dd{margin:0;color:var(--leise)}@media(orientation:landscape){.hoch{display:none}}
+#touch{display:none}
+@media(pointer:coarse){
+html,body,button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}body{position:fixed;inset:0;overscroll-behavior:none}
+.spiel #touch{display:block}.spiel #touch>*{position:fixed;z-index:7}
+#oben{left:12px;top:12px;display:flex;gap:7px}#oben button{background:#12302be0;border:0;border-radius:3px;min-height:44px;padding:0 14px;font-size:15px;touch-action:manipulation}
+#stick{left:20px;bottom:26px;width:120px;height:120px;border-radius:50%;border:2px solid #ffffff80;background:#0b211d55;pointer-events:none;opacity:.6;transition:opacity .2s}#stick.aktiv{opacity:1}#stick.renn{border-color:var(--rot)}
+#knauf{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#f4f3eee0}
+.rund{width:66px;height:66px;border-radius:50%;border:2px solid #ffffff66;background:#12302bc7;padding:0;display:grid;place-content:center;justify-items:center;gap:1px;font-size:13px;line-height:1.1;touch-action:none}.rund[hidden]{display:none}.rund svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.gross{width:84px;height:84px}
+.rund[aria-pressed=true]{background:var(--rot);border-color:#fff}.gedrueckt{background:var(--weiss);color:var(--tief)}
+#tspr{right:18px;bottom:26px}#trenn{right:112px;bottom:22px}#tflug{right:22px;bottom:120px}#tab{right:98px;bottom:100px}
+#kreis{right:12px;top:12px;width:52px;height:52px}#kompass::after{top:19px;border-bottom-width:19px}
+.spiel #anrede.da,.spiel #nah.da,.spiel #rede.da,.spiel #ort.da{pointer-events:auto}
+#anrede,#nah{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);bottom:206px;background:var(--weiss);color:var(--tief);text-shadow:none;border-radius:24px;padding:11px 20px;min-height:46px;font-size:16px;font-weight:700}#nah{background:var(--gruen);color:var(--weiss)}#anrede.da~#nah,#nah:has(~#anrede.da){display:none}
+#rede,#ort{top:68px;bottom:auto;padding:13px 16px;max-height:calc(100dvh - 240px);overflow-y:auto}#ort{right:auto;left:50%;width:min(480px,calc(100vw - 24px));transform:translate(-50%,-10px)}#ort.da{transform:translate(-50%,0)}#rede{width:min(520px,calc(100vw - 24px))}#rtext{font-size:17px}#ort h2{font-size:24px}#ox{font-size:15px}
+#strasse{top:74px}#hinweis{bottom:270px;padding:0 16px}body:has(#rede.da) #strasse,body:has(#ort.da) #strasse{opacity:0!important}.spiel:has(#karte:not([hidden])) #touch{display:none}
+#start h1{font-size:min(56px,13.4vw)}#weiter:focus-visible{outline:0}#kr h2{order:-2}#kzu{order:-1}#ort::after{content:"×";position:absolute;right:14px;top:6px;font-size:30px;line-height:1}
+#start{width:min(560px,100%);-webkit-overflow-scrolling:touch}#weiter::after{display:none}#mehr{margin-bottom:12px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:520px){#anrede,#nah{bottom:18px;max-width:calc(100vw - 460px)}#hinweis{bottom:76px}#rede,#ort{top:10px;max-height:calc(100dvh - 84px);width:min(420px,calc(100vw - 330px))}#rede{left:calc(50% + 40px)}#ort{left:calc(50% + 40px)}#strasse{top:14px}#strd{font-size:22px}#karte{grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:1fr}}
 </style>
 <div id="strasse" class="hud"><div id="strd" class="alt"></div><div id="strr"></div></div>
 <div id="kreis" class="hud immer" aria-hidden="true"><div id="kompass"></div></div>
@@ -84,7 +105,14 @@ body:not(.spiel) .hud,.leer .hud{opacity:0!important}
 <div id="tasten" class="hud immer nurtast"><span><kbd>W A S D</kbd>laufen</span><span><kbd>Shift</kbd>rennen</span><span><kbd>R</kbd>ansprechen</span><span><kbd>M</kbd>Karte</span><span><kbd>T</kbd>Tageszeit</span><span><kbd>F</kbd>fliegen</span><span><kbd>Esc</kbd>Pause</span></div>
 <section id="rede" hidden aria-live="polite"><div id="rkopf"><b id="rname" class="alt"></b><span id="rrolle"></span></div><p id="rgruss"><span id="rru" lang="ru"></span><span id="rde"></span></p><p id="rtext"></p><div id="rfuss"><p id="rher"></p><span id="rtaste"><kbd class="nurtast">R</kbd><span id="rmehr"></span></span></div></section>
 <aside id="ort" hidden><span id="os"></span><h2 id="ot"></h2><div id="or"></div><p id="ox"></p><p id="oq"></p></aside>
-<button id="kbtn" class="nurtouch" type="button">Karte</button>
+<div id="touch" class="nurtouch">
+ <div id="oben"><button id="tmenu" type="button">Menü</button><button id="tplan" type="button">Plan</button><button id="tzeit" type="button">Zeit</button></div>
+ <div id="stick" aria-hidden="true"><div id="knauf"></div></div>
+ <button id="tflug" class="rund" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c4-1 7 1 10 6 3-5 6-7 10-6M12 15v3"/></svg><span>Fliegen</span></button>
+ <button id="tab" class="rund" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg><span>Runter</span></button>
+ <button id="trenn" class="rund" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l7 7-7 7M12 5l7 7-7 7"/></svg><span>Rennen</span></button>
+ <button id="tspr" class="rund gross" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg><span id="tsprT">Springen</span></button>
+</div>
 <section id="karte" hidden aria-label="Karte"><canvas id="kbild"></canvas><div id="kr"><h2>Stadtplan</h2><p class="nurtast">Pfeiltasten wählen, Enter reist, M schließt.</p><div id="liste"></div><button id="kzu" type="button">Zurück in die Stadt</button></div></section>
 <div id="blende"></div>
 
